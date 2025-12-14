@@ -1,0 +1,176 @@
+﻿"allow pasting"                        // exakt so eintippen (ohne Anfuehrungszeichen!)
+//const tag = "0714034180";              // Pruefungs-RFID
+
+
+// UI-Update + HTML-Decode für Meldungen
+window.updateView = function (data = {}) {
+  if (!data) return;
+  const decode = (html = "") => {
+    const t = document.createElement("textarea");
+    t.innerHTML = html;
+    return t.value;
+  };
+  if (data.msg) msgBox.innerHTML = decode(data.msg);
+  if (data.work_today) workEl.textContent = data.work_today;
+  if (data.pause_today) pauseEl.textContent = data.pause_today;
+  if (data.event) document.body.dataset.event = data.event;
+};
+
+// Prüfungs-RFID
+const tag = "0714034180";
+
+async function resetToday(scope = "today") {
+  const res = await fetch("/rfid/reset_today", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ rfid_key: tag, scope })
+  });
+  const data = await res.json();
+  console.log("Reset:", data);
+  if (data.status === "ok") {
+    msgBox.textContent = "Bereit für den nächsten Test.";
+    msgBox.classList.remove("error");
+    document.body.removeAttribute("data-event");
+    workEl.textContent = "0h 00min";
+    pauseEl.textContent = "0h 00min";
+  }
+  return data;
+}
+
+function decodeMsg(html = "") {
+  const t = document.createElement("textarea");
+  t.innerHTML = html;
+  return t.value.replace(/<br\s*\/?>$/i, ""); // letztes <br> entfernen
+
+}
+
+async function simulateScan(time) {
+  const res = await fetch("/rfid", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ rfid_key: tag, simulate_time: time })
+  });
+  const data = await res.json();
+  const msgPlain = decodeMsg(data.msg || "");
+  console.log(`Scan ${time}:`, data.event, msgPlain);
+  updateView({ ...data, msg: msgPlain });
+  return data;
+}
+
+// Report-API prüfen
+async function fetchReport(start, end) {
+  const qs = new URLSearchParams({ start, end });
+  const res = await fetch(`/report/data?${qs.toString()}`);
+  const data = await res.json();
+  console.log("Report", start, end, data);
+  return data;
+}
+
+const today = new Date().toISOString().slice(0, 10);
+
+const SCENARIOS = [
+  {
+    name: "Vorbereitung (alles leeren)",
+    steps: [{ type: "reset", scope: "all" }]
+  },
+  {
+    name: "Frueher Arbeitsbeginn",
+    steps: [
+      { type: "reset", scope: "all" },
+      { type: "scan", time: "04:45", expect: "IN - pünktliche Begrüßung" },
+      { type: "scan", time: "05:30", expect: "OUT - Abmeldung" },
+      { type: "scan", time: "06:00", expect: "IN - erneut pünktlich" }
+    ]
+  },
+  {
+    name: "Verspaeteter Start",
+    steps: [
+      { type: "reset" },
+      { type: "scan", time: "08:10", expect: "IN - zu spät" },
+      { type: "scan", time: "08:25", expect: "OUT - Abmeldung" },
+      { type: "scan", time: "08:40", expect: "IN - Standardmeldung" }
+    ]
+  },
+  {
+    name: "Teil-Anwesenheit (kein finales OUT)",
+    steps: [
+      { type: "reset" },
+      { type: "scan", time: "09:00", expect: "IN" },
+      { type: "scan", time: "11:00", expect: "OUT" },
+      { type: "scan", time: "11:05", expect: "IN" } // kein finales OUT -> Report zählt partial/absent
+    ]
+  },
+  {
+    name: "Standard Tag",
+    steps: [
+      { type: "reset" },
+      { type: "scan", time: "14:00", expect: "IN - Standard" },
+      { type: "scan", time: "14:45", expect: "OUT - Standard" }
+    ]
+  },
+  {
+    name: "Feierabendfenster",
+    steps: [
+      { type: "reset" },
+      { type: "scan", time: "16:30", expect: "OUT - Abmeldung" },
+      { type: "scan", time: "17:05", expect: "OUT - Schönen Feierabend!" },
+      { type: "scan", time: "20:30", expect: "OUT - Schönen Feierabend!" }
+    ]
+  },
+  {
+    name: "Report-Pruefung",
+    steps: [
+      { type: "reset", scope: "today" },
+      { type: "scan", time: "08:00", expect: "IN" },
+      { type: "scan", time: "16:00", expect: "OUT" },
+      { type: "report", start: today, end: today }
+    ]
+  }
+];
+
+async function runScenario(nameOrIndex) {
+  const scenario =
+    typeof nameOrIndex === "number"
+      ? SCENARIOS[nameOrIndex]
+      : SCENARIOS.find((s) => s.name === nameOrIndex);
+
+  if (!scenario) {
+    console.warn("Szenario nicht gefunden", nameOrIndex);
+    return;
+  }
+
+  console.group(`Szenario: ${scenario.name}`);
+  for (const step of scenario.steps) {
+    if (step.type === "reset") {
+      await resetToday(step.scope ?? "today");
+    } else if (step.type === "scan") {
+      const result = await simulateScan(step.time);
+      if (step.expect) {
+        console.info("Erwartung:", step.expect);
+        console.info("Erhalten:", result.event, decodeMsg(result.msg));
+      }
+    } else if (step.type === "report") {
+      await fetchReport(step.start, step.end);
+    }
+  }
+  console.groupEnd();
+}
+
+async function runFullTestPlan() {
+  for (const scenario of SCENARIOS) {
+    await runScenario(scenario.name);
+  }
+  console.log("Testplan abgeschlossen. work_today/pause_today bitte im UI kontrollieren.");
+}
+
+// Kurznutzung:
+// await resetToday("all");
+// await runScenario("Frueher Arbeitsbeginn");
+// await runFullTestPlan();
+// await simulateScan("08:10");
+// await fetchReport(today, today);
+
+//2 Mitarbeiter z.B:
+//await resetToday("all");
+//await simulateScanFor("0714034180", "07:10");  // ich
+//await simulateScanFor("9999000011", "08:10");  // Freund

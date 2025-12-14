@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <title>Benutzer registrieren</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Bootstrap: nur Layout/Komfort für das Formular -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Optionale Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+  <!-- Dein eigenes Styling (Farben/Buttons/Layout) -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body class="bg-light py-5">
+  <div class="container">
+    <!-- Seitenkopf: kurze, klare Überschrift mit Icon -->
+    <h2 class="mb-4">
+      <i class="bi bi-person-plus-fill"></i> Neuen Benutzer registrieren
+    </h2>
+
+    <!-- Flash-Meldungen vom Server (success/danger usw.) -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Schließen"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <!-- Registrierungsformular -->
+    <form
+      method="POST"
+      action="{{ url_for('register_submit') }}"
+      class="border p-4 bg-white shadow rounded"
+      novalidate
+      autocomplete="off"
+    >
+      <!-- Name (Pflichtfeld) -->
+      <div class="mb-3">
+        <label for="name" class="form-label">Name <span class="text-danger">*</span></label>
+        <input
+          type="text"
+          class="form-control"
+          id="name"
+          name="name"
+          autocomplete="name"
+          required
+          autofocus
+          placeholder="Vor- und Nachname"
+        />
+        <div class="form-text">Bitte vollständigen Namen eingeben.</div>
+      </div>
+
+      <!-- RFID-Code (Pflichtfeld) -->
+      <div class="mb-3">
+        <label for="rfid" class="form-label">RFID-Code <span class="text-danger">*</span></label>
+        <input
+          type="text"
+          class="form-control"
+          id="rfid"
+          name="rfid"
+          pattern="[A-Za-z0-9]{4,30}"
+          title="Nur Buchstaben/Ziffern, 4–30 Zeichen."
+          minlength="4"
+          maxlength="30"
+          inputmode="text"
+          autocomplete="off"
+          required
+          placeholder="z. B. ABC123"
+        />
+        <div class="form-text">Nur Buchstaben/Ziffern, 4–30 Zeichen.</div>
+      </div>
+
+      <!-- Beruf (optional) -->
+      <div class="mb-3">
+        <label for="beruf" class="form-label">Beruf</label>
+        <input
+          type="text"
+          class="form-control"
+          id="beruf"
+          name="beruf"
+          autocomplete="organization-title"
+          placeholder="z. B. Elektriker/in"
+        />
+      </div>
+
+      <!-- E-Mail (optional) -->
+      <div class="mb-3">
+        <label for="email" class="form-label">E-Mail</label>
+        <input
+          type="email"
+          class="form-control"
+          id="email"
+          name="email"
+          autocomplete="email"
+          placeholder="name@beispiel.de"
+        />
+        <div class="form-text">Optional: für Rückfragen/Benachrichtigungen.</div>
+      </div>
+
+      <!-- Aktionen: Speichern / Zurück -->
+      <div class="form-actions">
+        <button type="submit" class="my-save-button action-btn">
+          <i class="bi bi-save2"></i> Speichern
+        </button>
+        <a href="{{ url_for('index') }}" class="btn btn-outline-secondary action-btn">
+          <i class="bi bi-arrow-left-circle"></i> Zurück
+        </a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Bootstrap JS für schließbare Alerts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

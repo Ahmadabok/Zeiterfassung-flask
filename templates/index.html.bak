@@ -1,0 +1,216 @@
+﻿<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <title>RFID-Kiosk</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Eigenes Design (Buttons/Layouts sind in style.css definiert) -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body class="page-border">
+
+  <!--
+    Navigationsleiste oben rechts
+    - führt zu Registrierung, Mitarbeiterliste und RFID-Protokoll
+  -->
+  <nav class="top-right-buttons">
+    <a href="{{ url_for('register') }}"       class="btn btn-register">Registrierung</a>
+    <a href="{{ url_for('protokolle') }}"     class="btn btn-protocols">Mitarbeiter</a>
+    <a href="{{ url_for('rfid_protokoll') }}" class="btn btn-rfid-protokoll">RFID-Protokoll</a>
+  </nav>
+
+  <!--
+    Kopfbereich mit Logo
+    - reines Branding/Orientierung
+  -->
+  <header class="header">
+    <img src="{{ url_for('static', filename='images/Grassau.png') }}" alt="Logo" class="logo" />
+  </header>
+
+  <!-- Hauptbereich (Formular + Live-Status) -->
+  <main class="center-content">
+
+    <!--
+      Formular zum Einscannen/Eingeben des RFID-Codes
+      - 'novalidate': wir prüfen selbst im JS, damit keine Browser-Popups stören
+      - 'autocomplete="off"': verhindert automatische Füllungen
+    -->
+    <section class="form-container">
+      <form id="rfid-form" autocomplete="off" novalidate>
+        <label for="rfid-input" class="rfid-label">RFID-Code einscannen / eingeben:</label>
+
+        <!--
+          Eingabefeld
+          - autofocus: sofort bereit
+          - required: semantischer Hinweis
+          - pattern/minlength: sanfte Validierung (Hardware-Scanner liefern meist ≥ 10 Zeichen)
+        -->
+        <input
+          type="text"
+          id="rfid-input"
+          class="rfid-input"
+          placeholder="RFID-Code"
+          minlength="4"
+          autocomplete="off"
+          autofocus
+          required
+        />
+
+        <!--
+          Button-Leiste
+          - Absenden: sendet den aktuellen Wert
+          - Abbrechen: leert Feld & Info
+        -->
+        <div class="button-row">
+          <button type="submit" class="btn btn-primary" id="btn-submit">Absenden</button>
+          <button type="button" class="btn btn-secondary" id="btn-cancel">Abbrechen</button>
+        </div>
+      </form>
+    </section>
+
+    <!--
+      Live-Ausgabe
+      - aria-live="polite": Screenreader lesen Änderungen vor
+      - msgBox kann HTML enthalten (Bilder/Emojis), deshalb innerHTML im JS
+    -->
+    <div id="msgBox" class="msg-box" aria-live="polite">Bitte Schlüssel vorhalten 😊</div>
+
+    <!--
+      Tages-Status (Arbeits-/Pausenzeit + Uhr)
+    -->
+    <section class="status-box">
+      <p class="stats">
+        Arbeitszeit heute: <strong id="work">0h&nbsp;00min</strong><br />
+        Pausenzeit heute: <strong id="pause">0h&nbsp;00min</strong>
+      </p>
+      <p class="clock">
+        <span id="clock-date"></span>
+        <span id="clock-time"></span>
+      </p>
+    </section>
+
+  </main>
+
+  <!-- Kiosk-Logik (ohne Framework) -->
+  <script>
+    // --------- DOM-Elemente sammeln ----------
+    const form       = document.getElementById("rfid-form");
+    const input      = document.getElementById("rfid-input");
+    const btnSubmit  = document.getElementById("btn-submit");
+    const btnCancel  = document.getElementById("btn-cancel");
+    const msgBox     = document.getElementById("msgBox");
+    const workEl     = document.getElementById("work");
+    const pauseEl    = document.getElementById("pause");
+    const clockDate  = document.getElementById("clock-date");
+    const clockTime  = document.getElementById("clock-time");
+
+    // --------- Uhr aktualisieren ----------
+    function updateClock() {
+      const now = new Date();
+      clockDate.textContent = now.toLocaleDateString("de-DE", {
+        weekday: "long", day: "2-digit", month: "2-digit", year: "numeric"
+      });
+      clockTime.textContent = now.toLocaleTimeString("de-DE", {
+        hour: "2-digit", minute: "2-digit", second: "2-digit"
+      });
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // --------- Hilfsfunktionen ----------
+    function setBusy(isBusy) {
+      // verhindert Doppel-Submits während einer laufenden Anfrage
+      btnSubmit.disabled = isBusy;
+      input.disabled     = isBusy;
+    }
+
+    function showError(text) {
+      // neutrale, klare Fehlermeldung
+      msgBox.textContent = text;
+      msgBox.classList.add("error");
+    }
+
+    // --------- API-Aufruf (sendet RFID an Flask-Route /rfid) ----------
+    async function submitCode(code) {
+      // triviale Guard-Checks
+      if (!code || code.length < 1) return;
+
+      try {
+        setBusy(true);
+        const res = await fetch("{{ url_for('rfid_event') }}", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ rfid_key: code })
+        });
+
+        if (!res.ok) {
+          // HTTP-Fehler -> kurze Meldung
+          showError("Serverfehler – bitte erneut versuchen.");
+          return;
+        }
+
+        const data = await res.json();
+        updateView(data);
+      } catch (err) {
+        showError("Keine Verbindung – bist du im selben Netzwerk?");
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    // --------- UI aktualisieren nach Antwort ----------
+    function updateView(data) {
+      // erwartet: { status, msg, event, work_today, pause_today }
+      if (data && data.status === "ok") {
+        msgBox.classList.remove("error");
+        msgBox.innerHTML = data.msg; // bewusst HTML erlaubt (Bilder/Zeilenumbrüche)
+        workEl.textContent  = data.work_today;
+        pauseEl.textContent = data.pause_today;
+        document.body.dataset.event = data.event; // ändert Hintergrundfarbe per CSS
+      } else {
+        showError(data?.msg || "Unerwartete Antwort.");
+      }
+
+      // Eingabefeld wieder bereit machen
+      input.value = "";
+      input.focus();
+    }
+
+    // --------- Interaktionen ----------
+    // (1) Formular-Submit (Enter oder Klick auf "Absenden")
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      submitCode(input.value.trim());
+    });
+
+    // (2) Abbrechen-Button: leert Feld & Nachricht
+    btnCancel.addEventListener("click", () => {
+      input.value = "";
+      msgBox.textContent = "Eingabe abgebrochen.";
+      msgBox.classList.remove("error");
+      input.focus();
+    });
+
+    // (3) Auto-Submit bei Scannern:
+    //     Scanner geben meist schnell ≥ 10 Zeichen aus – wir lösen dann automatisch aus.
+    let autoTimer = null;
+    input.addEventListener("input", () => {
+      const val = input.value.trim();
+      if (val.length >= 10) {
+        // leichtes Debounce, falls Scanner „stottert“
+        clearTimeout(autoTimer);
+        autoTimer = setTimeout(() => submitCode(val), 150);
+      }
+    });
+
+    // (4) Esc leert das Feld schnell (komfortabel am Kiosk)
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        btnCancel.click();
+      }
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,17 @@
+So hängen Programm und Datenbank zusammen:
+
+In app.py wird über mysql.connector eine Verbindung zu MySQL aufgebaut. Die Zugangsdaten kommen aus der .env (Host, Port, User, Passwort, DB-Name). Beispiel: MYSQL_HOST=127.0.0.1, MYSQL_PORT=3306, MYSQL_USER=ahmad, MYSQL_PASSWORD=..., MYSQL_DB=zeiterfassung.
+Die Tabellen employees, events, logs, vacations legt das Skript sql/zeiterfassung_database.sql an (das siehst du in deinem zweiten Screenshot). Die App liest/schreibt ausschließlich in diese Tabellen:
+employees: Mitarbeitende + RFID-Schlüssel.
+events: alle Buchungen (IN/OUT/BREAK usw.), verknüpft über employee_id.
+logs: historische Im-/Export-Daten (derzeit kaum genutzt).
+vacations: Urlaubstage, werden im Bericht berücksichtigt.
+MySQL Workbench ist nur das GUI. Die Verbindung „Zeiterfassung“ in deinem ersten Screenshot ist die gleiche DB, auf die die App zugreift (Host 127.0.0.1:3306, User ahmad).
+So erstellst du die DB für das Projekt (Schritt-für-Schritt):
+
+Verbindungsdaten festlegen: In MySQL Workbench eine Verbindung anlegen (z.B. Host 127.0.0.1, Port 3306, User/Passwort).
+Schema/DB anlegen (falls noch nicht da): In Workbench CREATE DATABASE zeiterfassung CHARACTER SET utf8mb4;.
+Tabellen anlegen: Das Skript sql/zeiterfassung_database.sql ausführen (über Workbench „Run SQL Script…“ oder in einer Query-Registerkarte öffnen und auf „Execute“ klicken). Dadurch werden employees, events, logs, vacations erstellt.
+.env füllen: MYSQL_HOST=127.0.0.1, MYSQL_PORT=3306, MYSQL_USER=ahmad (oder dein Benutzer), MYSQL_PASSWORD=..., MYSQL_DB=zeiterfassung.
+App starten: .\.venv\Scripts\Activate.ps1, python app.py. Die App verbindet sich mit der DB und nutzt die Tabellen für Registrierung, Scans und Berichte.
+Kurz: Die Verbindung „Zeiterfassung“ in Workbench zeigt dir dasselbe Schema, das die Flask-App in app.py nutzt. Das SQL-Skript definiert Struktur und Demo-Daten; ohne diese Tabellen kann die App keine Buchungen lesen/speichern.

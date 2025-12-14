@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <title>Monatsbericht</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <style>
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #f5f7fa;
+      margin: 0;
+      padding: 0 1rem 3rem;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.5rem 0 1rem;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.8rem;
+      color: #2c3e50;
+    }
+    .filter-box {
+      background: #fff;
+      border-radius: 10px;
+      padding: 1rem 1.5rem;
+      box-shadow: 0 5px 20px rgba(45, 62, 80, 0.08);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: flex-end;
+    }
+    .filter-box label {
+      display: block;
+      font-size: 0.85rem;
+      color: #5d6d7e;
+      margin-bottom: 0.35rem;
+    }
+    .filter-box input,
+    .filter-box select {
+      padding: 0.45rem 0.6rem;
+      border-radius: 6px;
+      border: 1px solid #d0d7de;
+      min-width: 190px;
+      font-size: 0.95rem;
+    }
+    .filter-box button {
+      padding: 0.55rem 1.2rem;
+      border-radius: 6px;
+      border: none;
+      background: #2c82c9;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .filter-box button:disabled {
+      opacity: 0.6;
+      cursor: progress;
+    }
+    .chart-card,
+    .summary-card {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 5px 20px rgba(45, 62, 80, 0.08);
+      padding: 1rem 1.5rem;
+      margin-top: 1.5rem;
+    }
+    .summary-card h2 {
+      margin-top: 0;
+      color: #2c3e50;
+    }
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      overflow: hidden;
+      border-radius: 10px;
+    }
+    .summary-table thead {
+      background: linear-gradient(135deg, #2c82c9, #1f5a87);
+      color: #fff;
+    }
+    .summary-table th,
+    .summary-table td {
+      padding: 0.75rem 0.6rem;
+      border-bottom: 1px solid #ecf0f1;
+      text-align: center;
+    }
+    .summary-table tbody tr:nth-child(odd) { background: #f8fbff; }
+    .summary-table tbody tr:nth-child(even) { background: #fdfefe; }
+    .details-section {
+      margin-top: 2rem;
+    }
+    .employee-block {
+      margin-bottom: 2.5rem;
+    }
+    .employee-block h3 {
+      margin: 0 0 0.5rem;
+      color: #2c3e50;
+    }
+    .employee-meta {
+      color: #5d6d7e;
+      font-size: 0.9rem;
+      margin-bottom: 0.75rem;
+    }
+    .details-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+    }
+    .details-table thead {
+      background: #eef4ff;
+    }
+    .details-table th,
+    .details-table td {
+      padding: 0.55rem 0.6rem;
+      border-bottom: 1px solid #ecf0f1;
+      text-align: center;
+    }
+    .details-table tbody tr:nth-child(odd) { background: #fbfdff; }
+    .details-table tbody tr:nth-child(even) { background: #ffffff; }
+    .delete-panel {
+      margin-top: 1rem;
+    }
+    .delete-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+      align-items: end;
+    }
+    .delete-form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .delete-inline {
+      display: flex;
+      gap: 0.6rem;
+      align-items: center;
+    }
+    .delete-inline input {
+      flex: 1 1 auto;
+      padding: 0.45rem 0.6rem;
+      border-radius: 6px;
+      border: 1px solid #d0d7de;
+      min-width: 0;
+    }
+    .btn-blue-danger {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.55rem 1rem;
+      border-radius: 8px;
+      border: none;
+      background: linear-gradient(135deg, #1f77c5, #0d63ae);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .btn-blue-danger:hover,
+    .btn-blue-danger:focus-visible {
+      background: linear-gradient(135deg, #c0392b, #9b1b15);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 20px rgba(192,57,43,0.25);
+      color: #fff;
+      outline: none;
+    }
+    .status-present { color: #1e8449; font-weight: 600; }
+    .status-absent, .status-partial { color: #c0392b; font-weight: 600; }
+    .status-vacation { color: #8e44ad; font-weight: 600; }
+    .hint { font-size: 0.85rem; color: #5d6d7e; margin-top: 0.75rem; }
+    @media (max-width: 900px) {
+      .filter-box { flex-direction: column; align-items: stretch; }
+      .filter-box input, .filter-box select { width: 100%; }
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Arbeitszeitbericht</h1>
+    <a class="btn btn-back-home" href="{{ url_for('index') }}">← Zurück zum Kiosk</a>
+  </header>
+
+  <section class="filter-box">
+    <div>
+      <label for="start-date">Von</label>
+      <input type="date" id="start-date" value="{{ default_start }}" />
+    </div>
+    <div>
+      <label for="end-date">Bis</label>
+      <input type="date" id="end-date" value="{{ default_end }}" />
+    </div>
+    <div>
+      <label for="employee-select">Mitarbeiter</label>
+      <select id="employee-select">
+        <option value="">Alle Mitarbeiter</option>
+        {% for emp in employees %}
+          <option value="{{ emp.id }}">{{ emp.name }} ({{ emp.rfid_key }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <button id="btn-load">Bericht laden</button>
+    </div>
+  </section>
+
+  <!-- Lösch-Panel für Ereignisse -->
+  <section class="chart-card delete-panel">
+    <div class="delete-grid">
+      <form method="POST" action="{{ url_for('delete_events') }}" class="delete-form" onsubmit="return confirm('Wirklich ALLE Ereignisse löschen?')">
+        <input type="hidden" name="scope" value="all" />
+        <button type="submit" class="btn btn-blue-danger">
+          <i class="bi bi-exclamation-triangle"></i> Alle Ereignisse löschen
+        </button>
+      </form>
+
+      <form method="POST" action="{{ url_for('delete_events') }}" class="delete-form" onsubmit="return confirm('Ereignisse für das Jahr löschen?')">
+        <input type="hidden" name="scope" value="year" />
+        <label class="small mb-1" for="year-input">Jahr (JJJJ)</label>
+        <div class="delete-inline">
+          <input id="year-input" type="number" name="year" min="1970" max="2100" placeholder="YYYY" required />
+          <button type="submit" class="btn btn-blue-danger">Jahr löschen</button>
+        </div>
+      </form>
+
+      <form method="POST" action="{{ url_for('delete_events') }}" class="delete-form" onsubmit="return confirm('Ereignisse für den Monat löschen?')">
+        <input type="hidden" name="scope" value="month" />
+        <label class="small mb-1" for="month-input">Monat (YYYY-MM)</label>
+        <div class="delete-inline">
+          <input id="month-input" type="month" name="month" required />
+          <button type="submit" class="btn btn-blue-danger">Monat löschen</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="chart-card">
+    <canvas id="summary-chart" height="120"></canvas>
+    <p class="hint">Diagramm: Anwesend / Abwesend / Urlaub pro Mitarbeiter im ausgewählten Zeitraum.</p>
+  </section>
+
+  <section class="summary-card">
+    <h2>Übersicht</h2>
+    <table class="summary-table" id="summary-table">
+      <thead>
+        <tr>
+          <th>Mitarbeiter</th>
+          <th>Anwesenheitstage</th>
+          <th>Abwesenheitstage</th>
+          <th>Urlaubstage</th>
+          <th>Verspätung gesamt</th>
+          <th>Zusatz-Abwesenheit (Verspätung)</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section class="details-section" id="details-section"></section>
+
+  <script>
+    const startInput = document.getElementById("start-date");
+    const endInput = document.getElementById("end-date");
+    const employeeSelect = document.getElementById("employee-select");
+    const loadButton = document.getElementById("btn-load");
+    const summaryTableBody = document.querySelector("#summary-table tbody");
+    const detailsSection = document.getElementById("details-section");
+    const chartCtx = document.getElementById("summary-chart").getContext("2d");
+    let summaryChart = null;
+
+    async function fetchReport() {
+      const params = new URLSearchParams();
+      if (startInput.value) params.append("start", startInput.value);
+      if (endInput.value) params.append("end", endInput.value);
+      if (employeeSelect.value) params.append("employee_id", employeeSelect.value);
+
+      loadButton.disabled = true;
+
+      try {
+        const response = await fetch(`/report/data?${params.toString()}`);
+        if (!response.ok) {
+          throw new Error(await response.text());
+        }
+        const payload = await response.json();
+        renderReport(payload);
+      } catch (err) {
+        alert("Fehler beim Laden des Berichtes: " + err.message);
+      } finally {
+        loadButton.disabled = false;
+      }
+    }
+
+    function renderReport(data) {
+      summaryTableBody.innerHTML = "";
+      detailsSection.innerHTML = "";
+
+      if (!data || !Array.isArray(data.employees) || data.employees.length === 0) {
+        summaryTableBody.innerHTML = "<tr><td colspan='6'>Keine Daten im gewählten Zeitraum.</td></tr>";
+        renderChart([], [], [], [], []);
+        return;
+      }
+
+      const labels = [];
+      const presentDataset = [];
+      const absentDataset = [];
+      const vacationDataset = [];
+      const lateDaysDataset = [];
+
+      data.employees.forEach((emp) => {
+        labels.push(emp.name);
+        const totals = emp.totals;
+        presentDataset.push(totals.present_days);
+        absentDataset.push(totals.absent_days);
+        vacationDataset.push(totals.vacation_days);
+        lateDaysDataset.push(totals.late_equivalent_days);
+
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${emp.name}</td>
+          <td>${totals.present_days}</td>
+          <td>${totals.absent_days}</td>
+          <td>${totals.vacation_days}</td>
+          <td>${totals.late_human}</td>
+          <td>${totals.late_equivalent_days} Tag(e)</td>
+        `;
+        summaryTableBody.appendChild(row);
+
+        detailsSection.appendChild(renderEmployeeBlock(emp));
+      });
+
+      renderChart(labels, presentDataset, absentDataset, vacationDataset, lateDaysDataset);
+    }
+
+    function renderEmployeeBlock(emp) {
+      const block = document.createElement("article");
+      block.className = "employee-block";
+      const totals = emp.totals;
+
+      const header = document.createElement("div");
+      header.innerHTML = `
+        <h3>${emp.name}</h3>
+        <div class="employee-meta">RFID: ${emp.rfid_key} · Zeitraum enthält ${totals.present_days} Anwesenheitstage,
+        ${totals.absent_days} Abwesenheitstage, ${totals.vacation_days} Urlaubstage</div>
+      `;
+      block.appendChild(header);
+
+      const table = document.createElement("table");
+      table.className = "details-table";
+      table.innerHTML = `
+        <thead>
+          <tr>
+            <th>Datum</th>
+            <th>Status</th>
+            <th>Erste Buchung (IN)</th>
+            <th>Letzte Buchung (OUT)</th>
+            <th>Arbeitszeit</th>
+            <th>Pausen</th>
+            <th>Verspätung (Min)</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      `;
+
+      const tbody = table.querySelector("tbody");
+      emp.days.forEach((day) => {
+        const tr = document.createElement("tr");
+        const statusClass = `status-${day.status}`;
+        tr.innerHTML = `
+          <td>${day.date}</td>
+          <td class="${statusClass}">${statusLabel(day.status)}</td>
+          <td>${day.first_in}</td>
+          <td>${day.last_out}</td>
+          <td>${day.work_human}</td>
+          <td>${day.pause_human}</td>
+          <td>${day.late_minutes}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      block.appendChild(table);
+      return block;
+    }
+
+    function statusLabel(status) {
+      switch (status) {
+        case "present":
+          return "Anwesend";
+        case "partial":
+          return "Unvollständig";
+        case "vacation":
+          return "Urlaub";
+        default:
+          return "Abwesend";
+      }
+    }
+
+    function renderChart(labels, present, absent, vacation, lateDays) {
+      if (summaryChart) {
+        summaryChart.destroy();
+      }
+      summaryChart = new Chart(chartCtx, {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            { label: "Anwesend", data: present, backgroundColor: "#27ae60" },
+            { label: "Abwesend", data: absent, backgroundColor: "#c0392b" },
+            { label: "Urlaub", data: vacation, backgroundColor: "#8e44ad" },
+            { label: "Verspätungs-Tage", data: lateDays, backgroundColor: "#f39c12" },
+          ],
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { position: "bottom" },
+            title: { display: false },
+          },
+          scales: {
+            x: { stacked: false },
+            y: {
+              ticks: { precision: 0 },
+              beginAtZero: true,
+            },
+          },
+        },
+      });
+    }
+
+    loadButton.addEventListener("click", fetchReport);
+    fetchReport();
+  </script>
+</body>
+</html>

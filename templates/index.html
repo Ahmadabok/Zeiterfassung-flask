@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <title>RFID-Kiosk</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Eigenes Design (Buttons/Layouts sind in style.css definiert) -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body class="page-border">
+
+  <!-- Navigationsleiste oben rechts -->
+  <nav class="top-right-buttons">
+    <a href="{{ url_for('register') }}"       class="btn btn-register">Registrierung</a>
+    <a href="{{ url_for('protokolle') }}"     class="btn btn-protocols">Mitarbeiter</a>
+    <a href="{{ url_for('rfid_protokoll') }}" class="btn btn-rfid-protokoll">RFID-Protokoll</a>
+    <a href="{{ url_for('report') }}"         class="btn btn-report">Berichte</a>
+  </nav>
+
+  <!-- Kopfbereich mit Logo -->
+  <header class="header">
+    <img src="{{ url_for('static', filename='images/Grassau.png') }}" alt="Logo" class="logo" />
+  </header>
+
+  <!-- Hauptbereich (Formular + Live-Status) -->
+  <main class="center-content">
+    <section class="form-container">
+      <form id="rfid-form" autocomplete="off" novalidate>
+        <label for="rfid-input" class="rfid-label">RFID-Code einscannen / eingeben:</label>
+        <input
+          type="text"
+          id="rfid-input"
+          class="rfid-input"
+          placeholder="RFID-Code"
+          minlength="4"
+          autocomplete="off"
+          autofocus
+          required
+        />
+        <div class="button-row">
+          <button type="submit" class="btn btn-primary" id="btn-submit">Absenden</button>
+          <button type="button" class="btn btn-secondary" id="btn-cancel">Abbrechen</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Live-Ausgabe -->
+    <div id="msgBox" class="msg-box" aria-live="polite">Bitte Schlüssel vorhalten</div>
+
+    <!-- Tages-Status (Arbeits-/Pausenzeit + Uhr) -->
+    <section class="status-box">
+      <h3 class="status-title">Tagesübersicht</h3>
+      <div class="status-grid">
+        <div class="status-card">
+          <p class="status-label">Arbeitszeit heute</p>
+          <p class="status-value" id="work">0h&nbsp;00min</p>
+        </div>
+        <div class="status-card">
+          <p class="status-label">Pausenzeit heute</p>
+          <p class="status-value" id="pause">0h&nbsp;00min</p>
+        </div>
+        <div class="status-card clock-card">
+          <p class="status-label">Aktuelle Uhr</p>
+          <p class="status-clock" id="clock-time">--:--:--</p>
+          <p class="status-date" id="clock-date">--</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Kiosk-Logik (ohne Framework) -->
+  <script>
+    const form       = document.getElementById("rfid-form");
+    const input      = document.getElementById("rfid-input");
+    const btnSubmit  = document.getElementById("btn-submit");
+    const btnCancel  = document.getElementById("btn-cancel");
+    const msgBox     = document.getElementById("msgBox");
+    const workEl     = document.getElementById("work");
+    const pauseEl    = document.getElementById("pause");
+    const clockDate  = document.getElementById("clock-date");
+    const clockTime  = document.getElementById("clock-time");
+
+    function updateClock() {
+      const now = new Date();
+      clockDate.textContent = now.toLocaleDateString("de-DE", {
+        weekday: "long", day: "2-digit", month: "2-digit", year: "numeric"
+      });
+      clockTime.textContent = now.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function setLoading(state) {
+      btnSubmit.disabled = state;
+      btnCancel.disabled = state;
+      input.disabled = state;
+    }
+
+    function showError(text) {
+      msgBox.innerText = text;
+      msgBox.classList.add("error");
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const value = (input.value || "").trim();
+      if (!value) {
+        showError("Bitte einen RFID-Code eingeben.");
+        return;
+      }
+      setLoading(true);
+      try {
+        const res = await fetch("/rfid", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ rfid_key: value }),
+        });
+        if (!res.ok) {
+          const errText = await res.text();
+          showError(`Fehler: ${errText}`);
+        } else {
+          const data = await res.json();
+          msgBox.innerHTML = data.msg || "";
+          workEl.textContent = data.work_today || "0h 00min";
+          pauseEl.textContent = data.pause_today || "0h 00min";
+          document.body.dataset.event = data.event || "";
+        }
+      } catch (err) {
+        showError("Serverfehler – bitte erneut versuchen.");
+      } finally {
+        setLoading(false);
+        input.value = "";
+        input.focus();
+      }
+    });
+
+    btnCancel.addEventListener("click", () => {
+      input.value = "";
+      msgBox.innerText = "Bitte Schlüssel vorhalten";
+      input.focus();
+    });
+  </script>
+</body>
+</html>

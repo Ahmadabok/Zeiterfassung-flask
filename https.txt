@@ -1,0 +1,86 @@
+http://127.0.0.1:5000
+
+Die Anforderungen sind folgendes :
+
+ich will die Anforderungen ändern lassen . wegen Unterschiedliche und varierte Arbeitzeiten .
+
+also wenn Mitarbeiter innerhalb dieser Zeit 04:30 - bis 07:59 morgens kommt und 
+beim erster Schlüssel vorhält dann fängt die Arbeitszeit zähler und Pausezeit zähler an .
+ und wird die Meldung( schön dass Sie da Pünktlich sind ) angezeigt mit gleichen Emoje und Symbol . 
+ und bei zweite Schlüssel Vorhaltvon diese gleichen Mitarbeiter wird die Meldung Sie wurden abgemeldet .und gilt für alle Mitarbeiter 
+ separat ( also für einzelnen Mitarbeiter ).
+aber wenn ein Mitarbeiter innerhalb dieser Zeit 08:01 - 17:00 kommt dann wird die erste Schlüssel Vorhalt ,
+ die Meldung (Sie sind zu spät gekommen, seien Sie bitte nächstes mal pünktlich) mit gleichen Emojee.
+
+und beim Zweite Schlüssel Vorhalt , wird die Meldung ( Sie wurden abgemeldet ) und danach in und out Regel
+ einmal so und einmal so (also Sie wurden angemeldet ) und einmal Sie wurden abgemeldet ) .
+ ------------------------
+
+ und Ab 17:00 bis 21:00 wird die Meldung ,( Sie wurden abgemeldet ) schönen Feierabend mit gleichen Imogee .
+
+Am Ende sollte dieses Programm mit den neuen Anforderungen einwandfrei funktioniern mit echten Arbeitzeiten
+ und nicht vergessen die zähler für Arbeitete stunden und gemachte Pausen
+
+
+ 
+
+-wenn Mitarbeiter kommt um 5:00 dann fängt die Arbeitszeit zähler an  
+
+1-Wenn ein  Mitarbeiter innerhalb von 07:00 bist 08:00 ganz genau kommt und die schlüssel vorhält ,
+Wird die Meldung ("Schön dass du pünktlich gekommen bist") angezeigt .(mit Berücksichtigung wenn nur gleichen Mitarbeiter 2 mal 
+in dieser Zeit nacheinander die Schlüssel vorhält , 
+also wird die Meldung (du wurdest schon angemeldet) angezeigt (das gilt für jede Mitarbeiter separat also bei erste 
+und zweite Schlüssel Vorhalt) 
+
+2-Wenn ein Mitarbeiter innerhalb von 08:01 Uhr bis 9:29 Uhr kommt und die schlüssel vorhält einmal oder mehrmals 
+innerhalb dieser Zeit , wird die Meldung (du bist zu spät gekommen, sei bitte nächstes mal pünktlich) angezeigt .
+ (das gilt für jede Mitarbeiter separat also bei erste und zweite Schlüssel Vorhalt) 
+
+
+3-Wenn ein Mitarbeiter innerhalb von 9:30 Uhr bis 9:45  bei der ersten  Schlüssel Vorhalt wird die Meldung
+ ( schöne Pause ) angezeigt ,
+  und  bei der zweite Schlüssel Vorhalt die  Meldung (willcome back ) angezeigt und (das gilt für jede Mitarbeiter 
+  separat also bei erste und zweite Schlüssel Vorhalt) 
+
+
+ 4-Wenn ein Mitarbeiter innerhalb von 9:45 bis 11:59  bei der ersten mal  Schlüssel vorhält ,
+  wird die Meldung ( schöne kaffe/Rauch Pause ) angezeigt , 
+ und bei der zweite Schlüssel Vorhalt , wird die  Meldung (willcome back ) angezeigt . 
+ (das gilt für jede Mitarbeiter separat also bei erste und zweite Schlüssel Vorhalt) 
+
+
+5- Wenn ein Mitarbeiter innerhalb von 12:00 bis 12:59  bei der ersten mal  Schlüssel vorhält  Wird die Nachricht
+ (schöne  Mittagspause) angezeigt , 
+und bei der zweite Schlüssel Vorhalt , wird die  Meldung (willcome back ) angezeigt. 
+(das gilt für jede Mitarbeiter separat also bei erste und zweite Schlüssel Vorhalt) 
+
+6- Wenn ein Mitarbeiter  innerhalb von 13:00  bis 13:10 Schlüssel vorhält  Wird die Nachricht (willcome back ) angezeigt.
+ (das gilt für jede Mitarbeiter separat )
+
+7- Wenn ein Mitarbeiter innerhalb von 13:11  bis 15:59  bei der ersten mal  Schlüssel vorhält ,
+ wird die Meldung ( schöne kaffe/Rauch Pause ) angezeigt.  
+(das gilt für jede Mitarbeiter separat )
+
+ 8- Wenn ein Mitarbeiter innerhalb von 16:00  bis 17:15  bei der ersten mal  Schlüssel vorhält , 
+ wird die Meldung ( schönen Feier Abend ) angezeigt.  (das gilt für jede Mitarbeiter separat )
+
+
+
+ 
+.alle mitarbeiter habe schlüssel für Zeit Stempel und Bei der Empfang 
+der Firma gibt es ein RFID Reader wenn ein Mitarbeiter sein schlüssel bei Kommen um 8:00 oder vorher 
+wird ein Nachricht herzlich willkommen angezeigt wenn er später kommt wird eine unangenehme Nachricht angezeigt :
+ also Wir wollen eine Zeiterfassung Software für unsere Azubis haben. Der Azubi kommt morgens vor 8:00 Uhr zur
+  Arbeit. Also bis 8:00 herzlich willkommen. Schön dass du pünktlich bist. Super. Der Azubi kommt um 8:00 und 
+  1 Sekunde. Das Bildschirm ändert sich negativ. Rot 👿 wie auch immer. Du bist zu spät bitte komme pünktlich.
+   Das nächste Mal wird das Schlüssel vorgehalten. Das ist der Beginn einer Pause. Eine schöne Pause. 
+   Es wird wieder vorgehalten. Das ist das Ende einer Pause. Schön dass du zurück bist und so weiter 
+   jedes Mal vorhalten ist Pause. Ende Pause Pause Ende Pause ab 13:00 Uhr kann es sich um eine Pause 
+   oder um ein Feierabend handeln dann steht dort eine schöne Pause oder einen schönen Feierabend. 
+   Deine Arbeitszeit heute bisher: und da wird aufgelistet wie lange man gearbeitet hat. 
+   Kommt wieder und hält wieder vor. Ist dort wieder Arbeit noch mal vor ist wieder Pause 
+   bis er abends geht’s und einfach den Schlüssel nicht mehr vorhält. Es wird immer die bisherige 
+   Arbeitszeit die bisherige Pausenzeit angezeigt. 
+Am Ende steht natürlich jeder Vorgang in der Datenbank und man kann dieses auch richtig auswerten. 
+
+

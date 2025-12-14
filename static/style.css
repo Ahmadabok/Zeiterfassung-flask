@@ -1,0 +1,542 @@
+﻿/* ========================================================================== */
+/*  BASIS-KONFIGURATION                                                        */
+/*  Alle Farb- und Layoutvariablen liegen zentral hier.                        */
+/*  Wenn du Später Farbtöne, Schatten oder Rundungen ändern willst,   */
+/*  passe zuerst diese Werte an.                                               */
+/* ========================================================================== */
+:root {
+  --color-background: #ebebeb;        /* Grundhintergrund der Seite */
+  --color-border: #012e5f;            /* Akzent-Rahmenfarbe */
+  --color-primary: #0a78b5;           /* Grundfarbe (Blau) für Standard-Buttons */
+  --color-primary-dark: #075a86;      /* Dunkleres Blau für Hover */
+  --color-accent: #eef2ff;            /* Box-Hintergrund für Hinweise/Nachrichten */
+
+  --color-danger: #d9534f;            /* Rot (Gefahr/Löschen) */
+  --color-danger-dark: #a70000;       /* Rot (Hover) */
+  --color-danger-strong: #bd2130;     /* kräftiges Rot */
+
+  --shadow-soft: 0 8px 24px rgba(0,0,0,0.16);  /* weicher Schatten */
+  --shadow-light: 0 2px 10px rgba(0,0,0,0.10); /* leichter Schatten */
+
+  --radius-base: 12px;   /* Standard-Radius für Container/Karten */
+  --radius-small: 6px;   /* kleiner Radius für Buttons */
+  --transition-base: 0.25s ease;  /* Standard-Übergang */
+
+  font-size: 16px;       /* Basis-Schriftgröße (1rem = 16px) */
+}
+
+/* ========================================================================== */
+/*  GLOBALER RESET                                                            */
+/*  Einheitliches Box-Modell, Typografie und Body-Hintergrund                 */
+/* ========================================================================== */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html, body { height: 100%; margin: 0; }
+
+body {
+  /* Seiten-Grundstil */
+  padding: 1px;
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: var(--color-background);
+  border: none;
+  color: #0d2638;
+  line-height: 1.5;
+}
+
+/* ========================================================================== */
+/*  HEADER UND LOGO                                                           */
+/*  Position und Darstellung des Logos im Seitenkopf                          */
+/* ========================================================================== */
+.header {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.6rem, 2vw, 1.6rem);
+  margin: 18px 0 12px;
+  padding-left: clamp(0.5rem, 2.5vw, 1.5rem);
+}
+
+.logo {
+  width: min(230px, 48vw);
+  height: auto;
+  border-radius: var(--radius-base);
+  border: 2px solid var(--color-border);
+  box-shadow: var(--shadow-light);
+  overflow: hidden;
+}
+.logo img { display: block; width: 100%; height: auto; }
+
+/* ========================================================================== */
+/*  NAVIGATION OBEN RECHTS                                                    */
+/*  Schnellzugriff-Buttons bleiben fixiert und sichtbar                        */
+/* ========================================================================== */
+/* Positionierung der festen Navigationsleiste oben rechts */
+.top-right-buttons {
+  position: fixed;
+  top: 20px;
+  right: 18px;
+  display: flex;
+  gap: 12px;
+  z-index: 1000;
+}
+
+/* ========================================================================== */
+/*  BUTTONS – BASIS                                                            */
+/*  Zweck: einheitliche Optik für alle Buttons                                 */
+/* ========================================================================== */
+/* Basiskonfiguration fuer alle Buttons (Text, Schatten, Animation) */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.9rem 1.4rem;                 /* angenehm, aber nicht zu hoch */
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: #fff;
+  background: linear-gradient(135deg, var(--color-primary), #0b94d7);
+  border: none;
+  border-radius: var(--radius-small);
+  box-shadow: var(--shadow-light);
+  cursor: pointer;
+  transition:
+    transform var(--transition-base),
+    box-shadow var(--transition-base),
+    background var(--transition-base),
+    color var(--transition-base);
+}
+
+/* Standard-Hover für „normale“ blaue Buttons */
+.btn:hover,
+.btn:focus-visible {
+  background: linear-gradient(135deg, var(--color-primary-dark), #0b5f8a);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-soft);
+  color: #fff;
+  outline: none;
+}
+
+/* Disabled-Optik */
+.btn:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Große Navigationsbuttons (Startseite rechts oben) */
+/* Spezielle Einstellungen fuer die grossen Navigationsbuttons */
+.btn-register,
+.btn-protocols,
+.btn-rfid-protokoll,
+.btn-report {
+  min-width: 200px;
+  padding: 1.3rem 2.2rem;
+  font-size: 1.05rem;
+  border-radius: 1;
+  letter-spacing: 0.06em;
+}
+
+.btn-register { background: linear-gradient(135deg, var(--color-primary), #0b94d7); }
+.btn-protocols { background: linear-gradient(135deg, #2980b9, #1f5a87); }
+.btn-rfid-protokoll { background: linear-gradient(135deg, #2471a3, #1a5276); }
+.btn-report { background: linear-gradient(135deg, #1f618d, #154360); }
+
+.btn-register:hover,
+.btn-register:focus-visible { background: linear-gradient(135deg, #28a745, #1f7a31); }
+.btn-protocols:hover,
+.btn-protocols:focus-visible { background: linear-gradient(135deg, #28a745, #1f7a31); }
+.btn-rfid-protokoll:hover,
+.btn-rfid-protokoll:focus-visible { background: linear-gradient(135deg, #28a745, #1f7a31); }
+.btn-report:hover,
+.btn-report:focus-visible { background: linear-gradient(135deg, #28a745, #1f7a31); }
+
+/* Primarer Formularbutton (Absenden) */
+.btn-primary {
+  background: linear-gradient(135deg, var(--color-primary), #0b94d7);
+}
+.btn-primary:hover,
+.btn-primary:focus-visible {
+  background: linear-gradient(135deg, #28a745, #1f7a31);
+}
+
+/* Sekundaerer Formularbutton (Abbrechen) */
+.btn-secondary {
+  background: linear-gradient(135deg, var(--color-primary), #0b94d7);
+}
+.btn-secondary:hover,
+.btn-secondary:focus-visible {
+  background: linear-gradient(135deg, #c0392b, #96281b);
+}
+
+/* Outline-Varianten fuer Links/Navigation innerhalb von Tabellenansichten */
+.btn-outline-primary,
+.btn-outline-success,
+.btn-outline-secondary {
+  color: #fff;
+  border: none;
+  background: linear-gradient(135deg, var(--color-primary), #0b94d7);
+  border-radius: var(--radius-small);
+  transition: background var(--transition-base), color var(--transition-base), border-color var(--transition-base);
+}
+.btn-outline-primary:hover,
+.btn-outline-primary:focus-visible,
+.btn-outline-success:hover,
+.btn-outline-success:focus-visible,
+.btn-outline-secondary:hover,
+.btn-outline-secondary:focus-visible {
+  color: #fff;
+  background: linear-gradient(135deg, #28a745, #1f7a31);
+  border-color: transparent;
+}
+
+/* ========================================================================== */
+/*  HAUPT-INHALT                                                               */
+/*  Karte auf der Startseite: Rahmen, Schatten und Inhaltsbreite               */
+/* ========================================================================== */
+/* Container fuer den Hauptinhalt der Seite */
+.center-content {
+  max-width: 960px;
+  margin: 100px auto 60px;
+  padding: 1.8rem;
+  background: #ffffff;
+  border-radius: 24px;
+  box-shadow: var(--shadow-soft);
+  border: 1px solid rgba(1, 46, 95, 0.08);
+}
+
+/* Wrapper fuer das RFID-Formular */
+.form-container {
+  max-width: 600px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+/* Beschriftung ueber dem Eingabefeld */
+.rfid-label {
+  display: block;
+  margin-bottom: 0.7rem;
+  font-size: 1.80rem;
+  font-weight: 600;
+}
+
+/* Style fuer das eigentliche RFID-Eingabefeld */
+.rfid-input {
+  width: 100%;
+  padding: 1rem;
+  font-size: 1.4rem;
+  border: 2px solid rgba(1, 46, 95, 0.35);
+  border-radius: 16px;
+  text-align: center;
+  transition: border-color var(--transition-base), box-shadow var(--transition-base);
+  box-shadow: inset 0 2px 6px rgba(0,0,0,0.05);
+}
+.rfid-input:focus {
+  outline: none;
+  border-color: var(--color-primary-dark);
+  box-shadow: 0 0 0 3px rgba(10,120,181,0.15);
+}
+.rfid-input:hover { transform: translateY(-1px); box-shadow: 0 6px 14px rgba(10,120,181,.18); }
+
+/* Zeile mit Absenden/Abbrechen */
+.form-container { margin: 0 auto 1.5rem; width: min(640px, 100%); }
+/* Horizontale Button-Anordnung unter dem Eingabefeld */
+.button-row { display: flex; gap: 0.75rem; justify-content: center; margin-top: 1.2rem; }
+/* Buttons innerhalb der Zeile sollen gleiche Breite haben */
+.button-row .btn { flex: 1 1 auto; }
+
+/* ========================================================================== */
+/*  AUSGABE UND STATUS                                                         */
+/*  Nachrichtenausgabe und Tagesstatistik nach jedem Scan                      */
+/* ========================================================================== */
+/* Rueckmeldungsbox fuer den Kioskbetrieb */
+.msg-box {
+  margin-top: 1rem;
+  padding: 1.2rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  border-radius: var(--radius-base);
+  background: var(--color-accent);
+  border: 2px solid var(--color-border);
+  box-shadow: var(--shadow-light);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  text-align: center;
+}
+/* Bilder innerhalb der Rueckmeldung proportional halten */
+.msg-box img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+/* Anzeige der Tageswerte fuer Arbeit und Pause */
+.status-box {
+  margin-top: 1.5rem;
+  padding: 1.5rem;
+  border-radius: var(--radius-base);
+  background: linear-gradient(135deg, #f8fbff, #eef4ff);
+  box-shadow: 0 8px 24px rgba(10, 120, 181, 0.12);
+  border: 1px solid rgba(10, 120, 181, 0.15);
+}
+/* Ueberschrift ueber der Statusanzeige */
+.status-title {
+  margin: 0 0 1.2rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-primary-dark);
+}
+/* Raster fuer Arbeitszeit, Pause und Uhr */
+.status-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1.2rem;
+}
+/* Einzelkarten fuer die Werte */
+.status-card {
+  background: linear-gradient(135deg, rgba(10,120,181,0.08), rgba(10,120,181,0.02));
+  border-radius: var(--radius-small);
+  padding: 1rem 1.2rem;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--transition-base), box-shadow var(--transition-base);
+}
+.status-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 22px rgba(10, 120, 181, 0.18);
+}
+/* Beschriftung innerhalb der Karten */
+.status-label {
+  margin: 0;
+  font-size: 0.9rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-primary-dark);
+}
+/* Werte (Arbeitszeit, Pausenzeit) */
+.status-value {
+  margin: 0.4rem 0 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--color-primary-dark);
+}
+/* Uhr-Karte bekommt eine andere Typografie */
+.clock-card {
+  background: linear-gradient(135deg, rgba(10,120,181,0.08),
+   rgba(10,120,181,0.02));
+}
+.status-clock {
+  margin: 0.2rem 0 0;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #1b3c63;
+  letter-spacing: 0.06em;
+}
+.status-date {
+  margin: 0.2rem 0 0;
+  font-size: 1.2rem;
+  color: #1b3c63(13, 38, 56, 0.7);
+}
+
+/* ========================================================================== */
+/*  HINTERGRUND-FEEDBACK                                                       */
+/*  Farbliche Rueckmeldung je nach letztem Event (IN/BREAK/OUT)                */
+/* ========================================================================== */
+/* Hintergrundfaerbung je nach aktuellem Ereignisstatus */
+body[data-event="IN"],
+body[data-event="BREAK_START"],
+body[data-event="BREAK_END"] {
+  background-color: #dfeee8;                 /* sanftes Grün */
+  transition: background-color 0.6s ease;
+}
+/* KEIN Grün bei Feierabend – zurück zum Standardhintergrund */
+body[data-event="OUT"] { background-color: var(--color-background) !important; }
+
+/* ========================================================================== */
+/*  TABELLEN-/LISTEN-BUTTONS (MITARBEITERSEITE)                                */
+/*  Zweck: Löschen-Buttons konsistent rot                                      */
+/* ========================================================================== */
+/* „WICHTIG: Attribut-Selektor nach URL-Teil, damit es ohne Jinja funktioniert */
+/* Einzelne Loeschbuttons in der Mitarbeiterliste */
+/* Einzel-Loeschbuttons in den Tabellenzeilen (rote Varianten) */
+form[action*="/delete_log"] button,
+.btn-delete-single {
+  background-color: var(--color-danger);
+  padding: 0.55rem 0.95rem;
+  font-size: 0.95rem;
+  border: none;
+  border-radius: var(--radius-small);
+  color: #fff;
+}
+form[action*="/delete_log"] button:hover,
+.btn-delete-single:hover,
+form[action*="/delete_log"] button:focus-visible,
+.btn-delete-single:focus-visible {
+  background: linear-gradient(135deg, var(--color-danger-dark), #d52a2a);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 20px rgba(46,204,113,0.28);
+}
+
+/* Button „Alle Protokolle löschen“ */
+/* Sammelloesch-Button fuer alle Protokolle */
+/* ========================================================================== */
+/*  RFID-PROTOKOLL: LOESCHLEISTE                                               */
+/*  Einheitliche Hoehe fuer die Filter-Buttons und Signalrot fuer Aktionen     */
+/* ========================================================================== */
+/* Trifft Buttons innerhalb der Formulare, die auf /delete_events posten */
+/* Buttons fuer Monats- und Jahresloeschen im RFID-Protokoll */
+form[action*="/delete_events"] .btn {
+  height: 38px;                           /* exakt wie Bootstrap .form-control */
+  padding: 0 0.9rem;                      /* schmaler, passend zur Höhe */
+  font-size: 0.95rem;
+  line-height: 1.2;
+  border-radius: var(--radius-small);
+}
+/* Rot erzwingen – auch wenn .btn-warning verwendet wird */
+form[action*="/delete_events"] .btn,
+form[action*="/delete_events"] .btn-danger,
+form[action*="/delete_events"] .btn-warning {
+  background: linear-gradient(135deg, #d30000, #f34141) !important;
+  color: #fff !important;
+  border: none !important;
+}
+form[action*="/delete_events"] .btn:hover,
+form[action*="/delete_events"] .btn:focus-visible {
+  background: linear-gradient(135deg, var(--color-danger-dark), #d52a2a) !important;
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-soft);
+  color: #fff !important;
+}
+
+/* Der große Button „Alle Ereignisse löschen“ darf größer sein (volle Breite) */
+form[action*="/delete_events"] .btn-delete-all {
+  height: auto;                            /* nicht auf 38px zwingen */
+  padding: 0.85rem 1.5rem !important;
+  font-size: 1.05rem !important;
+}
+
+/* ========================================================================== */
+/*  ZURÜCK-ZUR-STARTSEITE                                                      */
+/*  Zweck: Link/Knopf unten auf Seiten                                         */
+/* ========================================================================== */
+/* Ruecksprung zur Startseite am Seitenende */
+.btn-back-home {
+  background: linear-gradient(135deg, var(--color-primary), #0b94d7);
+  padding: 0.7rem 1.2rem;
+  font-size: 1rem;
+  text-decoration: none;
+  border: none;
+  border-radius: var(--radius-small);
+  color: #fff;
+}
+.btn-back-home:hover,
+.btn-back-home:focus-visible {
+  background: linear-gradient(135deg, #28a745, #1f7a31);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px rgba(46,204,113,0.28);
+}
+
+/* ========================================================================== */
+/*  RESPONSIVE-ANPASSUNGEN                                                     */
+/*  Layoutveraenderungen fuer Tablets und Smartphones                          */
+/* ========================================================================== */
+@media (max-width: 720px) {
+  .top-right-buttons {
+    position: static;
+    justify-content: center;
+    flex-wrap: wrap;
+    padding: 12px;
+  }
+
+  .center-content {
+    margin: 80px auto 40px;
+    padding: 1.4rem;
+    max-width: 95%;
+  }
+
+  .button-row { flex-direction: column; }
+  .button-row .btn { width: 100%; }
+  .msg-box { font-size: 1rem; }
+}
+/* ========================================================================== */
+/*  SPEICHERN-BUTTON (Grün, bleibt grün auch beim Hover)                      */
+/* ========================================================================== */
+/* Eigener Stil fuer den Speichern-Button im Formular */
+.my-save-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.6rem 1.0rem;
+  border-radius: var(--radius-small);
+  border: none;
+  background: linear-gradient(135deg, var(--color-primary), #0b94d7);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: transform var(--transition-base), box-shadow var(--transition-base), background var(--transition-base);
+}
+
+.my-save-button:hover,
+.my-save-button:focus-visible {
+  background: linear-gradient(135deg, #28a745, #1f7a31);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-soft);
+  color: #fff;
+}
+
+/* Form-Aktionsleiste: Buttons gleich breit */
+.form-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+.form-actions .action-btn,
+.form-actions .btn {
+  flex: 0 0 auto;
+  min-width: 140px;
+  max-width: 200px;
+  justify-content: center;
+  padding: 0.6rem 1rem;
+  font-size: 0.95rem;
+}
+
+form[action*='/delete_all_logs'] .btn-delete-all:hover,
+form[action*='/delete_all_logs'] button:hover,
+form[action*='/delete_all_logs'] .btn-delete-all:focus-visible,
+form[action*='/delete_all_logs'] button:focus-visible {
+  background: linear-gradient(135deg, var(--color-danger), var(--color-danger-dark));
+  color: #fff;
+}
+
+.btn.btn-delete-all {
+  background: linear-gradient(135deg, var(--color-primary), #0b94d7);
+  color: #fff;
+  border: none;
+}
+.btn.btn-delete-all:hover,
+.btn.btn-delete-all:focus-visible {
+  background: linear-gradient(135deg, var(--color-danger), var(--color-danger-dark));
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-soft);
+  color: #fff;
+}
+
+.btn.btn-back-home:hover,
+.btn.btn-back-home:focus-visible {
+  background: linear-gradient(135deg, #28a745, #1f7a31) !important;
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-soft);
+  color: #fff;
+}
